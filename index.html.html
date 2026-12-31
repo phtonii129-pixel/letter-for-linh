@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7efe7">
+  <title>A letter for Linh</title>
+  <style>
+    :root { --paper:#fffaf3; --ink:#51443d; --rose:#b86e72; --rose-dark:#96565d; --bg1:#f8eee7; --bg2:#ead8d0; }
+    * { box-sizing:border-box }
+    body {
+      margin:0; min-height:100vh; display:grid; place-items:center; overflow-x:hidden;
+      padding:28px 16px; color:var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      background: radial-gradient(circle at 18% 15%, #fffaf5 0, transparent 34%),
+                  radial-gradient(circle at 82% 82%, #f5e1dc 0, transparent 38%),
+                  linear-gradient(145deg,var(--bg1),var(--bg2));
+    }
+    .glow { position:fixed; width:230px; height:230px; border-radius:50%; background:#fff8ef88; filter:blur(35px); pointer-events:none; }
+    .glow.one { top:-90px; right:-70px } .glow.two { bottom:-110px; left:-70px }
+    main { width:min(100%,560px); text-align:center; position:relative; z-index:1; }
+    .eyebrow { font: 11px/1.5 Arial,sans-serif; letter-spacing:.28em; text-transform:uppercase; color:#9a7770; margin-bottom:12px; }
+    h1 { font-size:clamp(27px,6vw,39px); font-weight:normal; margin:0 0 9px; color:#725650; }
+    .subtitle { font:13px Arial,sans-serif; letter-spacing:.06em; color:#9a8179; margin-bottom:38px; }
+    .scene { perspective:1100px; width:min(100%,390px); height:270px; margin:0 auto 24px; position:relative; }
+    .envelope {
+      position:absolute; inset:35px 10px 0; cursor:pointer; border:0; background:transparent; padding:0;
+      filter:drop-shadow(0 18px 22px #75564a25); outline-offset:10px;
+    }
+    .env-back { position:absolute; inset:0; background:#d9aaa2; border-radius:5px; }
+    .letter {
+      position:absolute; left:8%; width:84%; height:88%; bottom:5%; padding:25px 18px;
+      background:var(--paper); border:1px solid #eadbd0; z-index:2;
+      display:flex; flex-direction:column; justify-content:center; align-items:center;
+      transition:transform 1s cubic-bezier(.2,.75,.2,1), bottom 1s, z-index 0s .45s;
+      box-shadow:0 4px 15px #74574b12;
+    }
+    .letter .tiny { font:10px Arial,sans-serif; letter-spacing:.2em; text-transform:uppercase; color:#b1847e; }
+    .letter .to { font-size:27px; color:#8e5d5d; margin:13px 0 5px; font-style:italic; }
+    .letter .hint { font:11px Arial,sans-serif; color:#a9948a; }
+    .pocket {
+      position:absolute; inset:0; z-index:4; overflow:hidden; border-radius:5px;
+      background:linear-gradient(145deg,#e8c3b9,#d8a49e);
+      clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);
+    }
+    .pocket:after { content:""; position:absolute; inset:0; background:linear-gradient(35deg,#c98f8b55,transparent 55%); }
+    .flap {
+      position:absolute; inset:0; z-index:5; transform-origin:top; transform:rotateX(0);
+      transition:transform .8s ease; backface-visibility:hidden;
+      clip-path:polygon(0 0,100% 0,50% 57%);
+      background:linear-gradient(160deg,#efcec3,#dca9a1);
+    }
+    .seal {
+      position:absolute; z-index:6; top:48%; left:50%; transform:translate(-50%,-50%);
+      width:47px; height:47px; border-radius:50%; display:grid; place-items:center;
+      color:#fff2e8; background:radial-gradient(circle at 35% 30%,#c98283,#a95762 75%);
+      box-shadow:0 3px 8px #804c4b55; font-size:20px; transition:opacity .3s, transform .4s;
+    }
+    .envelope.open .flap { transform:rotateX(180deg); z-index:1; }
+    .envelope.open .seal { opacity:0; transform:translate(-50%,-50%) scale(.5); }
+    .envelope.open .letter { transform:translateY(-145px); bottom:10%; z-index:7; transition-delay:.25s; }
+    .envelope.open .pocket { z-index:4; }
+    .tap { font:12px Arial,sans-serif; letter-spacing:.05em; color:#987b73; }
+    .letter-full {
+      display:none; text-align:left; background:#fffaf4ed; border:1px solid #eadbd0;
+      border-radius:3px; padding:clamp(25px,6vw,42px); margin:0 auto; width:min(100%,500px);
+      box-shadow:0 16px 45px #75564a16; animation:appear .9s ease both;
+    }
+    .letter-full.show { display:block; }
+    @keyframes appear { from { opacity:0; transform:translateY(18px) } to { opacity:1; transform:translateY(0) } }
+    .letter-full .date { text-align:center; font:10px Arial,sans-serif; letter-spacing:.22em; color:#b1847e; text-transform:uppercase; margin-bottom:25px; }
+    .letter-full p { font-size:clamp(16px,3.8vw,18px); line-height:1.9; margin:0 0 18px; color:#5e5049; }
+    .letter-full .closing { text-align:right; margin-top:28px; color:#98666a; font-style:italic; }
+    .letter-full .sign { text-align:right; font-size:23px; color:#98666a; margin-top:5px; }
+    .footer { margin-top:25px; font:10px Arial,sans-serif; letter-spacing:.16em; color:#ad9389; text-transform:uppercase; }
+    .hearts { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+    .heart { position:absolute; bottom:-25px; color:#c88f8d88; animation:float 8s linear infinite; }
+    @keyframes float { to { transform:translateY(-110vh) rotate(25deg); opacity:0 } }
+    @media (max-width:420px) { .scene { height:245px } .envelope { inset:30px 0 0 } .envelope.open .letter { transform:translateY(-125px) } }
+    @media (prefers-reduced-motion:reduce) { *,*:before,*:after { animation-duration:.01ms!important; transition-duration:.01ms!important } }
+  </style>
+</head>
+<body>
+  <div class="glow one"></div><div class="glow two"></div><div class="hearts" id="hearts"></div>
+  <main>
+    <div class="eyebrow">A little something for you</div>
+    <h1>Gửi Linh,</h1>
+    <div class="subtitle">Một lời nhắn nhỏ trong đêm đầu năm</div>
+
+    <div class="scene" id="scene">
+      <button class="envelope" id="envelope" aria-label="Mở phong bì">
+        <div class="env-back"></div>
+        <div class="letter">
+          <div class="tiny">A letter for</div>
+          <div class="to">Linh</div>
+          <div class="hint">Từ Tony, với tất cả sự chân thành</div>
+        </div>
+        <div class="pocket"></div>
+        <div class="flap"></div>
+        <div class="seal">♥</div>
+      </button>
+    </div>
+    <div class="tap" id="tap">Chạm nhẹ vào phong bì để mở thư</div>
+
+    <article class="letter-full" id="letter">
+      <div class="date">A new year · A new beginning</div>
+      <p>Trong tất cả những điều may mắn của năm vừa qua, điều tuyệt vời nhất với Tony chính là được làm quen với Linh.</p>
+      <p>Tối nay, Tony đến đây không phải vì cô đơn trong đêm giao thừa, mà vì muốn khoảnh khắc đầu tiên của năm mới được bắt đầu ở gần người mà Tony đang thích, đang thương và luôn dành sự quan tâm đặc biệt.</p>
+      <p>Mong rằng những điều tốt đẹp và dịu dàng nhất sẽ luôn đến với Linh.</p>
+      <p class="closing">Chúc mừng năm mới, Linh!</p>
+      <div class="sign">— Tony ✨</div>
+    </article>
+    <div class="footer">Made with warmth · New Year</div>
+  </main>
+  <script>
+    const envelope = document.getElementById('envelope');
+    const letter = document.getElementById('letter');
+    const tap = document.getElementById('tap');
+    envelope.addEventListener('click', () => {
+      if (envelope.classList.contains('open')) return;
+      envelope.classList.add('open');
+      tap.textContent = 'Lá thư dành riêng cho Linh';
+      setTimeout(() => {
+        letter.classList.add('show');
+        document.getElementById('scene').style.display = 'none';
+        tap.style.display = 'none';
+        letter.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 1050);
+    });
+    const hearts = document.getElementById('hearts');
+    for (let i=0;i<12;i++) {
+      const h=document.createElement('span'); h.className='heart'; h.textContent='♡';
+      h.style.left=(Math.random()*100)+'%'; h.style.animationDelay=(Math.random()*8)+'s';
+      h.style.animationDuration=(7+Math.random()*6)+'s'; h.style.fontSize=(12+Math.random()*16)+'px';
+      hearts.appendChild(h);
+    }
+  </script>
+</body>
+</html>
